@@ -170,8 +170,9 @@ static void _HID_BLE_ConnectionComplete(HIDBLEHandle* handle)
     // Stop inactivity timer, now that we're done
     bta_sys_stop_timer(&handle->timer);
 
-    // Update conn params to improve latency
-    L2CA_UpdateBleConnParams(handle->addr, 6, 8, 0, 100);
+    // Interval in 1.25 ms units, timeout in 10 ms units: 15-20 ms and 5 s.
+    // Slower than upstream (7.5-10 ms, 1 s) to leave room for several controllers.
+    L2CA_UpdateBleConnParams(handle->addr, 12, 16, 0, 500);
 
     // Restart background connections here now, since we nop'ed out the immediate restart in btm_acl_created
     btm_ble_resume_bg_conn(NULL, 1);
